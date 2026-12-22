@@ -15,7 +15,7 @@ final class KHttp
     /** @param array<string,mixed> $cfg @return array<string,mixed> */
     public static function pageConfig(array $cfg): array
     {
-        return ['title' => $cfg['title'], 'ketua' => $cfg['ketua'], 'team' => $cfg['team'], 'colors' => $cfg['colors'], 'spare_desks' => $cfg['spare_desks']];
+        return ['title' => $cfg['title'], 'ketua' => $cfg['ketua'], 'team' => $cfg['team'], 'roles' => array_column($cfg['roles'], 'name'), 'colors' => $cfg['colors'], 'spare_desks' => $cfg['spare_desks']];
     }
 
     /** Perlindungan DNS rebinding — lihat lib/node/http.mjs. */

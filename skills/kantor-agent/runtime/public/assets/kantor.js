@@ -13,6 +13,8 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CFG = window.KANTOR || {};
 const TEAM_NAMES = Array.isArray(CFG.team) && CFG.team.length === 4 ? CFG.team : ['Budi', 'Sari', 'Agus', 'Rina'];
 const KETUA_NAME = typeof CFG.ketua === 'string' ? CFG.ketua : 'Joko';
+const ROLE_NAMES = Array.isArray(CFG.roles) && CFG.roles.length === 4 ? CFG.roles : ['3D Designer', 'Drafter', 'Estimator', 'Project Support'];
+const flRole = (role) => `Freelancer · ${role}`;
 const COLORS = CFG.colors || { ketua: '#6a55c9', team: ['#3f6fd1', '#2f9a6d', '#d9772f', '#c2417a'], freelancers: ['#0f8fa3'] };
 const NAMES_SIG = [KETUA_NAME, ...TEAM_NAMES].join('|');
 const SPARE = Math.max(0, Math.min(4, Number(CFG.spare_desks) || 4));
@@ -717,7 +719,7 @@ const LOUNGE_PADS = [];
   ls.position.set(0, 0.14, -0.15);
   ls.rotation.x = -0.25;
   laptop.add(lb, ls);
-  laptop.position.set(MEET.x + 0.2, 0.78, MEET.z - 0.1);
+  laptop.position.set(MEET.x + 0.45, 0.78, MEET.z - 0.3);
   laptop.rotation.y = 0.4;
   scene.add(laptop);
   // sudut santai: sofa menghadap TV
@@ -794,6 +796,123 @@ function wallBoard({ w, h, cw, ch, pos, rotY }) {
   scene.add(g);
   return t;
 }
+// ---------------------------------------------------------------- identitas studio: papan nama, denah, sampel material, maket
+(function buildStudio() {
+  // papan nama di atas papan tulis
+  const sign = canvasTex(2048, 256);
+  sign.ctx.textAlign = 'center';
+  sign.ctx.fillStyle = '#2b2a28';
+  sign.ctx.font = `800 150px ${SANS}`;
+  sign.ctx.fillText('Overthinking HQ', 1024, 150);
+  sign.ctx.fillStyle = COLORS.ketua;
+  sign.ctx.font = `700 58px ${SANS}`;
+  sign.ctx.fillText('A M O D A', 1024, 232);
+  sign.tex.needsUpdate = true;
+  const name = mesh(new THREE.PlaneGeometry(7.2, 0.9), new THREE.MeshBasicMaterial({ map: sign.tex, transparent: true, toneMapped: false }), { cast: false, receive: false });
+  name.position.set(-2.6, 4.68, ROOM.z0 + 0.03);
+  scene.add(name);
+
+  // denah unit modular berbingkai di dinding kiri
+  const framedPlan = (z, y, rooms) => {
+    const t = canvasTex(768, 512);
+    const { ctx } = t;
+    ctx.fillStyle = '#f7f9fc';
+    ctx.fillRect(0, 0, 768, 512);
+    ctx.strokeStyle = 'rgba(47,91,211,.13)';
+    ctx.lineWidth = 1;
+    for (let i = 32; i < 768; i += 32) {
+      ctx.strokeRect(i, 0, 0.5, 512);
+      if (i < 512) ctx.strokeRect(0, i, 768, 0.5);
+    }
+    ctx.strokeStyle = '#23407f';
+    ctx.fillStyle = '#23407f';
+    ctx.textAlign = 'center';
+    ctx.font = `600 26px ${SANS}`;
+    for (const [x, ry, w, h, label] of rooms) {
+      ctx.lineWidth = 9;
+      ctx.strokeRect(x, ry, w, h);
+      ctx.fillText(label, x + w / 2, ry + h / 2 + 9);
+      // pintu: bukaan + busur ayun
+      ctx.clearRect(x + 24, ry + h - 6, 56, 12);
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(x + 24, ry + h, 56, -Math.PI / 2, 0);
+      ctx.stroke();
+    }
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(96, 462);
+    ctx.lineTo(672, 462);
+    for (const x of [96, 384, 672]) {
+      ctx.moveTo(x - 8, 470);
+      ctx.lineTo(x + 8, 454);
+    }
+    ctx.stroke();
+    t.tex.needsUpdate = true;
+    const g = new THREE.Group();
+    const frame = mesh(box(1.92, 1.32, 0.05, 0.01), mat('#3a3d44', 0.5));
+    const face = mesh(new THREE.PlaneGeometry(1.8, 1.2), new THREE.MeshStandardMaterial({ map: t.tex, roughness: 0.6 }), { cast: false });
+    face.position.z = 0.03;
+    g.add(frame, face);
+    g.position.set(ROOM.x0 + 0.04, y, z);
+    g.rotation.y = Math.PI / 2;
+    scene.add(g);
+  };
+  framedPlan(-4.6, 3.3, [[96, 64, 288, 352, 'STUDIO'], [384, 64, 288, 170, 'KAMAR'], [384, 234, 288, 182, 'PANTRY']]);
+  framedPlan(3.8, 3.3, [[96, 64, 190, 352, 'UNIT A'], [286, 64, 196, 352, 'UNIT B'], [482, 64, 190, 352, 'UNIT C']]);
+
+  // rak sampel material: ubin miring berjajar
+  const rack = new THREE.Group();
+  const wood = mat('#b98b5e', 0.7);
+  for (const s of [-1, 1]) {
+    const side = mesh(new THREE.BoxGeometry(0.05, 1.7, 0.36), wood);
+    side.position.set(s * 0.9, 0.85, 0);
+    rack.add(side);
+  }
+  const samples = ['#d9c2a0', '#a9774c', '#6f4e37', '#c9ccd0', '#8e9399', '#4b5057', '#e8e4dc', '#b7c4b1', '#5f7f86', '#c8744b', '#d8b45c', '#2f3a4c'];
+  for (let row = 0; row < 3; row++) {
+    const y = 0.3 + row * 0.52;
+    const shelf = mesh(new THREE.BoxGeometry(1.8, 0.04, 0.34), wood);
+    shelf.position.set(0, y, 0);
+    rack.add(shelf);
+    for (let i = 0; i < 4; i++) {
+      const tile = mesh(box(0.36, 0.36, 0.03, 0.008), mat(samples[row * 4 + i], row === 1 ? 0.35 : 0.8, row === 1 ? 0.3 : 0));
+      tile.position.set(-0.64 + i * 0.43, y + 0.2, 0.03);
+      tile.rotation.x = -0.25;
+      rack.add(tile);
+    }
+  }
+  rack.position.set(ROOM.x0 + 0.24, 0, -4.6);
+  rack.rotation.y = Math.PI / 2;
+  scene.add(rack);
+
+  // maket dua unit modular di meja rapat
+  const maket = new THREE.Group();
+  const base = mesh(box(0.78, 0.025, 0.56, 0.008), mat('#a9c08f', 0.95));
+  maket.add(base);
+  const unit = (x, z, y, color) => {
+    const body = mesh(box(0.4, 0.15, 0.2, 0.006), mat(color, 0.7));
+    body.position.set(x, y + 0.09, z);
+    const roof = mesh(box(0.44, 0.018, 0.24, 0.005), mat('#3a3d44', 0.6));
+    roof.position.set(x, y + 0.172, z);
+    const glass = mesh(new THREE.PlaneGeometry(0.16, 0.09), new THREE.MeshStandardMaterial({ color: '#8fc6f0', roughness: 0.15 }), { cast: false });
+    glass.position.set(x - 0.07, y + 0.09, z + 0.102);
+    const entry = mesh(new THREE.PlaneGeometry(0.055, 0.115), mat('#9c7650', 0.7), { cast: false });
+    entry.position.set(x + 0.11, y + 0.075, z + 0.102);
+    maket.add(body, roof, glass, entry);
+  };
+  unit(-0.12, -0.08, 0, '#f4f1ea');
+  unit(-0.02, -0.08, 0.168, '#e0b98a');
+  for (const [x, z] of [[0.28, 0.12], [0.31, -0.14], [-0.31, 0.17]]) {
+    const tree = mesh(new THREE.ConeGeometry(0.045, 0.14, 10), mat('#3f8f4f', 0.9));
+    tree.position.set(x, 0.08, z);
+    maket.add(tree);
+  }
+  maket.position.set(MEET.x - 0.25, 0.778, MEET.z + 0.25);
+  maket.rotation.y = 0.25;
+  scene.add(maket);
+})();
+
 const todoBoard = wallBoard({ w: 6.0, h: 2.5, cw: 2048, ch: 854, pos: new THREE.Vector3(-1.0, 2.8, ROOM.z0 + 0.02), rotY: 0 });
 const histBoard = wallBoard({ w: 4.2, h: 2.4, cw: 1792, ch: 1024, pos: new THREE.Vector3(-7.2, 2.8, ROOM.z0 + 0.02), rotY: 0 });
 
@@ -1196,7 +1315,7 @@ function buildDesk(def) {
   const d = { ...def, group: desk, seat, main, side, deskMug, lamp, plate: np, data: null, who: null, sig: '', drawnAt: 0, plateSig: '' };
   desks[def.id] = d;
   if (def.kind === 'ketua') drawPlate(d, KETUA_NAME, 'Ketua', def.color);
-  else if (def.kind === 'tim') drawPlate(d, TEAM_NAMES[def.idx], 'Tim', def.color);
+  else if (def.kind === 'tim') drawPlate(d, TEAM_NAMES[def.idx], ROLE_NAMES[def.idx], def.color);
   else drawPlate(d, `Meja cadangan ${def.idx + 1}`, 'Freelancer', def.color);
 }
 DESK_DEFS.forEach(buildDesk);
@@ -1227,59 +1346,51 @@ PLACES.door = { kind: 'door', pos: V(ROOM.x0 - 0.9, CORRIDOR_Z), heading: -Math.
 const SPOT_IDS = Object.keys(SPOTS);
 
 const QUIPS = {
-  tv: ['Filmnya lagi seru nih 🍿', 'Eh, aktornya siapa ya?', 'Jangan di-skip dulu!', 'Episode ini bagus banget'],
-  ps: ['Gooool! ⚽', 'Satu match lagi ah 🎮', 'Stiknya agak nge-drift nih', 'Tunggu, aku belum siap!'],
-  coffee: ['Ngopi dulu biar melek ☕', 'Espresso double, please', 'Wangi banget kopinya', 'Gulanya di mana ya?'],
-  water: ['Minum air putih dulu 💧', 'Galonnya tinggal dikit', 'Seger!', 'Airnya dingin, mantap'],
-  guitar: ['🎸 jreng… jreng…', 'Request lagu dong', 'Kuncinya G atau C ya?', 'Senarnya perlu diganti'],
-  window: ['Langitnya cerah ya ☀️', 'Peregangan dulu, pegal 🙆', 'Macet banget di bawah', 'Ada layangan tuh!'],
-  meet1: ['Rapat lima menit, janji!', 'Siapa yang pesan kopi?', 'Kursinya empuk juga'],
-  meet2: ['Diskusi ringan dulu ☕', 'Laptopnya siapa ini?', 'Duduk dulu ah'],
-  meet3: ['Meja ini paling adem', 'Ngobrol santai dulu', 'Kita bahas nanti aja'],
-  bookshelf: ['Buku ini seru juga 📚', 'Wah, ada komik!', 'Bukunya belum dikembalikan nih'],
+  tv: ['Plot-nya masuk akal nggak sih? 🤔', 'Itu rumah di film kok nggak ada kolomnya?', 'Jangan di-skip, aku lagi analisis', 'Ending-nya bisa ditafsirkan 5 cara'],
+  ps: ['Gol! Tapi harusnya bisa lebih rapi ⚽', 'Bentar, mikir strategi dulu 🎮', 'Kalahnya karena stik, bukan aku', 'Satu match lagi, buat riset'],
+  coffee: ['Kopi dulu, baru overthinking ☕', 'Espresso atau latte? Beri aku waktu…', 'Gelas ketiga, revisi ketujuh', 'Gulanya satu atau satu setengah?'],
+  water: ['Minum dulu, mikirnya lanjut 💧', 'Ini setengah isi atau setengah kosong?', 'Seger! Sekarang ragu lagi', 'Hidrasi sebelum revisi'],
+  guitar: ['🎸 jreng… eh, ulang', 'Kuncinya G… atau C ya?', 'Intro-nya udah versi 12', 'Lagu ini judulnya "Final Banget"'],
+  window: ['Bengong produktif dulu ☁️', 'Peregangan, lalu mikir ulang 🙆', 'Cahaya sorenya cocok buat render', 'Gedung itu grid-nya lurus nggak ya?'],
+  meet1: ['Rapat 5 menit (kata siapa?)', 'Maketnya geser 2 mili, deh', 'Kita bahas pembahasannya dulu'],
+  meet2: ['Rapat buat nentuin jadwal rapat', 'Kalau atapnya dibalik gimana?', 'Laptopnya siapa ini?'],
+  meet3: ['Pintunya buka ke dalam atau luar ya?', 'Aku setuju, tapi…', 'Maketnya lucu, jadi kepikiran'],
+  bookshelf: ['Cari referensi, dapat 40 referensi 📚', 'Buku ini bikin tambah ragu', 'Baca satu halaman, mikir satu jam'],
 };
-// obrolan receh (sengaja tidak menyebut data nyata apa pun)
+// obrolan receh (sengaja tidak menyebut klien, harga, atau data nyata apa pun)
 const CHAT = [
-  ['{to}, main bola di PS yuk! Yang kalah traktir bakso', 'Ogah, kemarin aku kalah 3–0 😅'],
-  ['Filmnya jangan di-spoiler ya, {to}!', 'Siap, mulutku terkunci 🤐'],
-  ['Kopinya kok pahit banget?', 'Itu espresso, bukan kopi sachet 😂'],
-  ['Galon siapa yang ngabisin?', 'Bukan aku, sumpah!'],
-  ['Gitarnya fals dikit tuh, {to}', 'Namanya juga gitar kantor'],
-  ['Besok hujan nggak ya?', 'Bawa payung aja biar aman ☔'],
-  ['Ada gorengan nggak di pantry?', 'Tadi ada, udah habis 🙃'],
-  ['Ngantuk banget habis makan siang', 'Sama, butuh kopi kedua'],
-  ['Kucingku tadi pagi nyolong ikan', 'Wkwk pasti kucing oranye'],
-  ['{to}, weekend mau ke mana?', 'Rebahan aja, paling mewah 😴'],
-  ['Lagu apa ini? Enak juga', 'Lagu lama, tapi masih enak'],
-  ['{to}, itu gelas kopi ketiga ya?', 'Biar fokus nanti 😆'],
-  ['Kemarin nemu warung mi ayam enak', 'Wah, bagi lokasinya dong!'],
-  ['{to}, kamu tim bubur diaduk?', 'Nggak diaduk dong, garis keras'],
-  ['AC-nya dingin banget ya', 'Pakai jaket, jangan kalah sama AC'],
-  ['{to}, headset-mu mana?', 'Lagi di-charge 🔋'],
-  ['Martabak manis atau telur?', 'Dua-duanya, biar adil'],
-  ['{to}, tanamannya udah disiram?', 'Udah, tadi pagi 🌱'],
-  ['Kok tiba-tiba pengin nasi padang', 'Rendangnya jangan lupa!'],
-  ['Siapa yang naruh kaus kaki di sofa?', 'Bukan punyaku… kayaknya 😬'],
-  ['{to}, tadi berangkat naik apa?', 'Ojek, lancar jaya'],
-  ['Hari ini kok cepat banget ya', 'Iya, tahu-tahu sore'],
-  ['Pengin liburan ke pantai', 'Ajak-ajak dong!'],
-  ['{to}, suka pedas nggak?', 'Level lima pun aman 🌶️'],
-  ['Kursi ini bunyi kalau diduduki', 'Sudah dari dulu, jadi ciri khas'],
-  ['Siapa yang pinjam spidol biru?', 'Ada di papan, tuh'],
-  ['{to}, sudah sarapan?', 'Sudah, roti bakar 🍞'],
-  ['Es teh atau es jeruk?', 'Es teh manis, selalu'],
-  ['Jam dinding itu telat nggak sih?', 'Tepat kok, kitanya yang telat'],
-  ['{to}, tim kucing atau tim anjing?', 'Tim kucing, jelas 🐈'],
-  ['Kemarin nonton bola?', 'Ketiduran di babak pertama'],
-  ['Hujan-hujan enaknya makan bakso', 'Setuju, kuahnya panas'],
-  ['{to}, kaosmu baru ya?', 'Iya, diskon kemarin 😄'],
-  ['Wah, bukunya ada yang baru', 'Siapa yang beli ya?'],
-  ['Mau pesan kopi susu, ada yang nitip?', 'Aku! Gula dikit ya'],
-  ['{to}, playlist-mu apa?', 'Campur aduk, dangdut sampai jazz'],
-  ['Parkiran tadi penuh banget', 'Aku sampai muter dua kali'],
-  ['Kayaknya perlu beli galon lagi', 'Nanti aku telepon depot'],
-  ['{to}, jangan lupa minum air', 'Siap, bos air 💧'],
-  ['Sore ini cerah ya', 'Enak buat jalan-jalan'],
+  ['{to}, file yang final yang mana?', 'final_v7_fix_beneran 😅'],
+  ['Putih tulang atau putih gading?', 'Itu dua warna yang berbeda?!'],
+  ['Kalau pintunya geser 5 senti gimana?', 'Semuanya ikut geser 😭'],
+  ['Aku kepikiran detail sambungan semalam', 'Aku kepikiran kamu kepikiran itu'],
+  ['{to}, udah yakin?', 'Yakin. Eh, bentar.'],
+  ['Revisinya kecil kok', 'Kalimat paling menakutkan hari ini 🫠'],
+  ['Kita overthinking nggak sih?', 'Coba kita pikirkan dulu'],
+  ['Skala 1:50 atau 1:100?', 'Skala perasaan aja'],
+  ['{to}, layer ini namanya apa?', 'Layer_baru_copy_2, jelas banget'],
+  ['Render-nya udah kelar?', 'Tinggal 3% dari satu jam lalu'],
+  ['Volumenya kok beda 0,01?', 'Itu yang bikin aku nggak tidur'],
+  ['{to}, meterannya mana?', 'Tadi dipakai ngukur meja, terus kursi…'],
+  ['Ini nat-nya lurus nggak?', 'Lurus. Yang miring mata kita'],
+  ['Udah di-save belum?', 'Tiga kali, biar tenang 💾'],
+  ['Kopi ketiga ya, {to}?', 'Ini kopi untuk revisi ketiga'],
+  ['Makan siang apa?', 'Aku bikin matriks keputusannya dulu'],
+  ['Bubur diaduk atau nggak?', 'Perlu studi kelayakan 🥣'],
+  ['{to}, desainnya simpel aja', 'Simpel itu paling lama mikirnya'],
+  ['Kalau dibikin modular semua?', 'Termasuk jam makan siangnya!'],
+  ['Atapnya datar atau miring?', 'Tergantung mood hujannya ☔'],
+  ['Panelnya muat lewat pintu nggak ya?', 'Pertanyaan bagus. Terlambat, tapi bagus'],
+  ['{to}, kenapa bengong?', 'Lagi simulasi 14 kemungkinan'],
+  ['Ada gorengan di pantry', 'Akhirnya, keputusan yang mudah'],
+  ['Jamnya telat dua menit nggak sih?', 'Atau kita yang kecepatan?'],
+  ['{to}, tanamannya udah disiram?', 'Udah. Kayaknya. Aku cek lagi 🌱'],
+  ['Font-nya ganti nggak?', 'Kita rapatkan minggu depan'],
+  ['Stopkontaknya kurang satu', 'Selalu kurang satu 🔌'],
+  ['Aku punya ide sederhana', 'Siapkan papan tulis, semuanya'],
+  ['{to}, tadi pintu udah dikunci?', 'Sekarang aku ikut kepikiran'],
+  ['Pulang jam berapa?', 'Setelah satu "cek terakhir" lagi'],
+  ['Sampel kayunya bagus semua', 'Nah, itu masalahnya'],
+  ['Udah, jangan dipikirin', 'Oke. Jangan dipikirin gimana maksudnya?'],
 ];
 
 // ---------------------------------------------------------------- aktor (Ketua, tim, freelancer)
@@ -1329,9 +1440,7 @@ function makeActor(def) {
   const el = document.createElement('div');
   el.className = 'person';
   el.style.setProperty('--c', def.color);
-  el.innerHTML = def.kind === 'freelancer'
-    ? `<div class="bubble hide"></div><div class="tag"><small>Freelancer ·</small> ${esc(def.name)}</div>`
-    : `<div class="bubble hide"></div><div class="tag">${esc(def.name)} <small>· ${esc(def.role)}</small></div>`;
+  el.innerHTML = `<div class="bubble hide"></div><div class="tag">${esc(def.name)} <small>· ${esc(def.role)}</small></div>`;
   const label = new CSS2DObject(el);
   scene.add(label);
   const a = {
@@ -1485,7 +1594,7 @@ function workMode(a) {
 
 // Ketua + 4 anggota tim selalu ada
 const KETUA = makeActor({ key: 'ketua', kind: 'ketua', name: KETUA_NAME, role: 'Ketua', color: COLORS.ketua, look: LOOKS.ketua, desk: 'A0' });
-const TEAM = TEAM_NAMES.map((n, i) => makeActor({ key: `tim-${i}`, kind: 'tim', idx: i, name: n, role: 'Tim', color: COLORS.team[i % COLORS.team.length], look: LOOKS.team[i], desk: `A${i + 1}` }));
+const TEAM = TEAM_NAMES.map((n, i) => makeActor({ key: `tim-${i}`, kind: 'tim', idx: i, name: n, role: ROLE_NAMES[i], color: COLORS.team[i % COLORS.team.length], look: LOOKS.team[i], desk: `A${i + 1}` }));
 
 // ---------------------------------------------------------------- lounge: tempat unik per aktor + obrolan
 const LOUNGE = { chatAt: performance.now() + 4000 };
@@ -1768,8 +1877,8 @@ function drawHistBoard(runs) {
     ctx.fill();
     ctx.fillStyle = '#2b2a28';
     ctx.font = `40px ${HAND}`;
-    ctx.fillText(fit(ctx, r.label, 330), 92, y);
-    ctx.fillText(fit(ctx, r.task, W - 800), 440, y);
+    ctx.fillText(fit(ctx, `${r.name} · ${r.role}`, 440), 92, y);
+    ctx.fillText(fit(ctx, r.task, W - 910), 550, y);
     const ui = RUN_UI[r.status] || RUN_UI.selesai;
     ctx.fillStyle = ui.css;
     ctx.font = `36px ${HAND}`;
@@ -1878,7 +1987,7 @@ function apply(d) {
     let a = actors.get(f.key);
     if (!a) {
       if (f.state !== 'bekerja') continue;
-      a = makeActor({ key: f.key, kind: 'freelancer', name: f.name, role: 'Freelancer', color: f.color, look: freelancerLook(f.name, f.color), desk: `B${f.desk}` });
+      a = makeActor({ key: f.key, kind: 'freelancer', name: f.name, role: flRole(f.role), color: f.color, look: freelancerLook(f.name, f.color), desk: `B${f.desk}` });
       if (firstLoad) placeAt(a, `desk:B${f.desk}`);
       else {
         placeAt(a, 'door');
@@ -1921,7 +2030,7 @@ function apply(d) {
       const sig = `${a.name}`;
       if (desks[a.desk].plateSig !== sig) {
         desks[a.desk].plateSig = sig;
-        drawPlate(desks[a.desk], a.name, 'Freelancer', a.color);
+        drawPlate(desks[a.desk], a.name, a.role, a.color);
       }
     }
   }
@@ -1999,7 +2108,7 @@ function renderUi(d, fresh) {
   $('paneRuns').innerHTML = '<div class="src">Sumber: <b>transkrip subagent</b> 7 hari terakhir (terbaru di atas)</div>'
     + (runs.length ? runs.map((r) => {
       const ui = RUN_UI[r.status] || RUN_UI.selesai;
-      return `<div class="run"><span class="c" style="background:${esc(r.color)}"></span><span class="t" title="${esc(r.task)}">${esc(r.task)}</span><span class="chip" style="color:${ui.css}"><i></i>${esc(ui.label)}</span><span class="w">${esc(r.label)} · ${esc(r.agent_type)} · ${esc(hhmm(r.started))} · ${esc(dur(r.started, r.ended))}</span></div>`;
+      return `<div class="run"><span class="c" style="background:${esc(r.color)}"></span><span class="t" title="${esc(r.task)}">${esc(r.task)}</span><span class="chip" style="color:${ui.css}"><i></i>${esc(ui.label)}</span><span class="w" title="${esc(`jenis: ${r.agent_type}`)}">${esc(r.label)} · ${esc(r.role)} · ${esc(hhmm(r.started))} · ${esc(dur(r.started, r.ended))}</span></div>`;
     }).join('') : '<div class="empty">Belum ada subagent. Karakter tetap santai sampai Claude memanggil subagent.</div>');
   // daftar tugas Ketua
   const todos = d.ketua.todos;
@@ -2019,16 +2128,16 @@ function renderUi(d, fresh) {
     const r = m.run;
     const task = m.state === 'santai' ? (r ? `Terakhir: ${r.task}` : 'Santai di lounge') : r?.task || '';
     const act = m.state === 'bekerja' ? r?.last?.[0]?.text || 'Mulai bekerja…' : m.state === 'selesai' ? `Beres ${ago(r?.ended)}` : r ? `selesai ${ago(r.ended)}` : 'menunggu tugas';
-    cards.push(cardHtml({ key: m.key, name: m.name, role: 'Tim', color: m.color, state: m.state, task, act, working: m.state === 'bekerja' }));
+    cards.push(cardHtml({ key: m.key, name: m.name, role: m.role, color: m.color, state: m.state, task, act, working: m.state === 'bekerja' }));
   }
   const seated = d.freelancers.filter((f) => f.desk !== null && f.desk < SPARE);
   const extra = d.freelancers.filter((f) => f.desk === null || f.desk >= SPARE);
   for (const f of seated) {
     const act = f.state === 'bekerja' ? f.run?.last?.[0]?.text || 'Mulai bekerja…' : 'Beres, pamit pulang';
-    cards.push(cardHtml({ key: f.key, name: f.name, role: 'Freelancer', color: f.color, state: f.state, task: f.run?.task || '', act, working: f.state === 'bekerja' }));
+    cards.push(cardHtml({ key: f.key, name: f.name, role: flRole(f.role), color: f.color, state: f.state, task: f.run?.task || '', act, working: f.state === 'bekerja' }));
   }
   if (extra.length) {
-    const title = extra.map((f) => `Freelancer · ${f.name} — ${STATE_UI[f.state]?.label || f.state}: ${f.run?.task || ''}`).join('\n');
+    const title = extra.map((f) => `${f.name} · ${flRole(f.role)} — ${STATE_UI[f.state]?.label || f.state}: ${f.run?.task || ''}`).join('\n');
     cards.push(`<div class="card card-ui more" tabindex="0" title="${esc(title)}" aria-label="${esc(`${extra.length} freelancer lain tanpa meja`)}"><span class="ava">+${extra.length}</span><div class="h"><span class="nm">Freelancer lain</span></div><div class="task">${esc(extra.slice(0, 3).map((f) => f.name).join(', '))}${extra.length > 3 ? ' …' : ''}</div><div class="act">meja cadangan penuh — tetap dihitung</div></div>`);
   }
   const el = $('cards');
@@ -2039,7 +2148,7 @@ function renderUi(d, fresh) {
   if (el.innerHTML !== html) el.innerHTML = html;
 }
 function cardHtml({ key, name, role, color, state, task, act, working }) {
-  return `<button type="button" class="card card-ui${working ? ' working' : ''}${role === 'Freelancer' ? ' fl' : ''}" data-focus="${esc(key)}" style="--c:${esc(color)}"><span class="ava">${esc(initial(name))}</span><div class="h"><span class="nm">${esc(name)}</span><span class="role">${esc(role)}</span>${stateChip(state)}</div><div class="task" title="${esc(task)}">${esc(task || '—')}</div><div class="act" title="${esc(act)}">${esc(act || '—')}</div></button>`;
+  return `<button type="button" class="card card-ui${working ? ' working' : ''}" data-focus="${esc(key)}" style="--c:${esc(color)}"><span class="ava">${esc(initial(name))}</span><div class="h"><span class="nm">${esc(name)}</span><span class="role">${esc(role)}</span>${stateChip(state)}</div><div class="task" title="${esc(task)}">${esc(task || '—')}</div><div class="act" title="${esc(act)}">${esc(act || '—')}</div></button>`;
 }
 
 // ---------------------------------------------------------------- interaksi
@@ -2128,7 +2237,11 @@ function pick(e) {
 }
 function onResize() {
   camera.aspect = innerWidth / innerHeight;
-  camera.fov = innerWidth < 820 ? 62 : innerWidth < 1180 ? 44 : document.body.classList.contains('lapang') ? 34 : 38;
+  const full = document.body.classList.contains('lapang');
+  camera.fov = innerWidth < 820 ? 62 : innerWidth < 1180 ? 44 : full ? 37 : 38;
+  // geser pemandangan ke bawah agar papan nama tidak tertutup bar atas
+  const shift = innerWidth < 820 ? 0 : Math.round(innerHeight * (full ? 0.045 : 0.03));
+  camera.setViewOffset(innerWidth, innerHeight, 0, -shift, innerWidth, innerHeight);
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
   labelRenderer.setSize(innerWidth, innerHeight);
