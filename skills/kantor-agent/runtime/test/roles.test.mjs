@@ -10,15 +10,16 @@ const { roles } = JSON.parse(fs.readFileSync(`${RUNTIME}/defaults.json`, 'utf8')
 const CASES = [
   ['Render interior unit', '', 0], ['Buat model 3D dari denah', '', 0],
   ['Shop-Drawing pintu', '', 1], ['CUTTING_LIST dari IFC', '', 1],
-  ['Hitung BOQ dari shop drawing', '', 2], ['Kalkulasi AC per ruang', '', 2],
-  ['Menghitung kebutuhan lampu', '', 2],
+  ['Hitung BOQ dari shop drawing', '', 2], ['Kalkulasi AC per ruang', '', 4],
+  ['Menghitung kebutuhan lampu', '', 4], ['Layout titik stop kontak', '', 1], ['Titik lampu dan saklar', '', 4],
+  ['Hitung BOQ MEP', '', 2], ['Hitung panel dari denah', '', 2], ['', 'amoda-ac-calculation', 4],
   ['Teks bombastis', '', 3], ['Balas email vendor', '', 3],
   ['Café — denah lantai é', '', 1],
   ['', 'shop-drawing', 1], ['Bantu saya', 'estimasi', 2], ['', 'general-purpose', 3], ['', '', 3],
 ];
 
 test('nama peran', () => {
-  assert.deepEqual(roles.map((r) => r.name), ['3D Designer', 'Drafter', 'Estimator', 'Project Support']);
+  assert.deepEqual(roles.map((r) => r.name), ['3D Designer', 'Drafter', 'Estimator', 'Project Support', 'Engineer MEP']);
 });
 for (const [desc, type, want] of CASES) {
   test(`node: "${desc}" / "${type}" → ${roles?.[want]?.name}`, () => assert.equal(roleOf(roles, desc, type), want));

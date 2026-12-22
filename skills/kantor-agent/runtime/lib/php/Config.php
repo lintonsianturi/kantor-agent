@@ -64,7 +64,7 @@ final class KConfig
             'running_window' => $num($d['running_window'] ?? null, 900),
             'main_active' => $num($d['main_active'] ?? null, 90),
             'cooldown' => $num($d['cooldown'] ?? null, 60),
-            'spare_desks' => $num($d['spare_desks'] ?? null, 4),
+            'spare_desks' => $num($d['spare_desks'] ?? null, 3),
             'mains_max' => $num($d['mains_max'] ?? null, 40),
         ];
     }

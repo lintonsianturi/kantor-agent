@@ -4,7 +4,7 @@ declare(strict_types=1);
 /** Peran sebuah subagent dari kata kunci — aturan lengkap di lib/node/roles.mjs (harus identik). */
 final class KRoles
 {
-    /** @param list<array{name:string,keywords:list<string>}> $roles */
+    /** @param list<array{name:string,keywords:list<string>,over?:list<string>}> $roles */
     public static function of(array $roles, string $description, string $agentType): int
     {
         foreach ([$description, $agentType] as $source) {
@@ -12,6 +12,8 @@ final class KRoles
             $best = -1;
             $bestPos = 0;
             $bestLen = 0;
+            $bestKey = '';
+            $hits = [];
             foreach ($roles as $i => $role) {
                 foreach ($role['keywords'] as $keyword) {
                     $k = self::norm($keyword);
@@ -19,15 +21,28 @@ final class KRoles
                     if ($k === ' ' || $pos === false) {
                         continue;
                     }
+                    $hits[$i][] = $keyword;
                     if ($best < 0 || $pos < $bestPos || ($pos === $bestPos && strlen($k) > $bestLen)) {
                         $best = $i;
                         $bestPos = $pos;
                         $bestLen = strlen($k);
+                        $bestKey = $keyword;
                     }
                 }
             }
             if ($best >= 0) {
+                foreach ($roles as $i => $role) {
+                    $over = $role['over'] ?? [];
+                    if (isset($hits[$i]) && in_array($bestKey, $over, true) && array_diff($hits[$best], $over) === []) {
+                        return $i;
+                    }
+                }
                 return $best;
+            }
+        }
+        foreach ($roles as $i => $role) {
+            if ($role['keywords'] === []) {
+                return $i;
             }
         }
         return count($roles) - 1;

@@ -21,7 +21,7 @@ try {
   } catch {
     cfg = null;
   }
-  t('window.KANTOR terbaca', cfg !== null && Array.isArray(cfg.team) && cfg.team.length === 4);
+  t('window.KANTOR terbaca', cfg !== null && Array.isArray(cfg.team) && cfg.team.length === 5);
   const r = await get('/kerja/api/state');
   const s = await r.json().catch(() => null);
   t('/kerja/api/state → JSON', r.status === 200 && s && s.app === 'kantor-agent', String(r.status));

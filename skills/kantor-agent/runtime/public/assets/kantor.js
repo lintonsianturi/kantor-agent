@@ -1,5 +1,5 @@
 // Kantor Agent — kantor 3D (three.js r170) yang digerakkan data nyata dari /kerja/api/state.
-// Ketua (sesi utama) punya meja sendiri; 4 anggota tim santai di lounge dan duduk bekerja saat mendapat subagent;
+// Ketua (sesi utama) punya meja sendiri; 5 anggota tim santai di lounge dan duduk bekerja saat mendapat subagent;
 // freelancer datang lewat pintu bila tim penuh. Tidak ada aktivitas palsu: tanpa data, semua santai.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -11,13 +11,13 @@ const API = '/kerja/api/state';
 const POLL_MS = 3000;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CFG = window.KANTOR || {};
-const TEAM_NAMES = Array.isArray(CFG.team) && CFG.team.length === 4 ? CFG.team : ['Budi', 'Sari', 'Agus', 'Rina'];
+const TEAM_NAMES = Array.isArray(CFG.team) && CFG.team.length === 5 ? CFG.team : ['Budi', 'Sari', 'Agus', 'Rina', 'Bayu'];
 const KETUA_NAME = typeof CFG.ketua === 'string' ? CFG.ketua : 'Joko';
-const ROLE_NAMES = Array.isArray(CFG.roles) && CFG.roles.length === 4 ? CFG.roles : ['3D Designer', 'Drafter', 'Estimator', 'Project Support'];
+const ROLE_NAMES = Array.isArray(CFG.roles) && CFG.roles.length === 5 ? CFG.roles : ['3D Designer', 'Drafter', 'Estimator', 'Project Support', 'Engineer MEP'];
 const flRole = (role) => `Freelancer · ${role}`;
-const COLORS = CFG.colors || { ketua: '#6a55c9', team: ['#3f6fd1', '#2f9a6d', '#d9772f', '#c2417a'], freelancers: ['#0f8fa3'] };
+const COLORS = CFG.colors || { ketua: '#6a55c9', team: ['#3f6fd1', '#2f9a6d', '#d9772f', '#c2417a', '#138a94'], freelancers: ['#0f8fa3'] };
 const NAMES_SIG = [KETUA_NAME, ...TEAM_NAMES].join('|');
-const SPARE = Math.max(0, Math.min(4, Number(CFG.spare_desks) || 4));
+const SPARE = Math.max(0, Math.min(3, Number(CFG.spare_desks) || 3));
 
 // ---------------------------------------------------------------- bantuan umum
 const $ = (id) => document.getElementById(id);
@@ -966,6 +966,7 @@ const LOOKS = {
     { shirt: '#3a9b72', pants: '#2e333d', skin: '#d6a07a', hair: '#3b2a1f', hairStyle: 'bun' },
     { shirt: '#e38b4f', pants: '#4a4f5c', skin: '#a86e45', hair: '#191310', hairStyle: 'curly', headphones: true },
     { shirt: '#cf5a90', pants: '#34384a', skin: '#e0b08a', hair: '#5a3a22', hairStyle: 'long' },
+    { shirt: '#2ba3ad', pants: '#3b3f4b', skin: '#b87f55', hair: '#1c1512', hairStyle: 'side', glasses: true },
   ],
 };
 function freelancerLook(name, color) {
@@ -1224,13 +1225,13 @@ function monitor(w, h) {
   g.add(bezel, screen, neck, foot);
   return { g, scr };
 }
-// meja: A0 = Ketua, A1–A4 = tim, B0–B3 = meja cadangan freelancer
+// meja: A0 = Ketua, A1–A4 = tim, A5 = tim di baris belakang, B0–B2 = meja cadangan freelancer
 const ROW_A_Z = -4.3;
 const ROW_B_Z = -0.7;
 const DESK_DEFS = [
   { id: 'A0', x: -7.0, z: ROW_A_Z, kind: 'ketua', color: COLORS.ketua },
-  ...TEAM_NAMES.map((n, i) => ({ id: `A${i + 1}`, x: -4.2 + i * 2.8, z: ROW_A_Z, kind: 'tim', idx: i, color: COLORS.team[i % COLORS.team.length] })),
-  ...Array.from({ length: SPARE }, (_, j) => ({ id: `B${j}`, x: -7.0 + j * 2.8, z: ROW_B_Z, kind: 'spare', idx: j, color: '#9a938a', gap: [-8.6, -5.6, -2.8, 2.8][j] })),
+  ...TEAM_NAMES.map((n, i) => ({ id: `A${i + 1}`, ...(i < 4 ? { x: -4.2 + i * 2.8, z: ROW_A_Z } : { x: 1.4, z: ROW_B_Z, gap: 2.8 }), kind: 'tim', idx: i, color: COLORS.team[i % COLORS.team.length] })),
+  ...Array.from({ length: SPARE }, (_, j) => ({ id: `B${j}`, x: -7.0 + j * 2.8, z: ROW_B_Z, kind: 'spare', idx: j, color: '#9a938a', gap: [-8.6, -5.6, -2.8][j] })),
 ];
 const desks = {};
 function drawPlate(d, name, role, css) {

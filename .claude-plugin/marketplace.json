@@ -7,7 +7,7 @@
     {
       "name": "kantor-agent",
       "source": ".",
-      "description": "Kantor 3D tanpa konfigurasi: Ketua + tim 4 orang + freelancer, digerakkan transkrip Claude Code nyata.",
+      "description": "Kantor 3D tanpa konfigurasi: Ketua + tim 5 orang + freelancer, digerakkan transkrip Claude Code nyata.",
       "category": "productivity",
       "tags": ["subagents", "dashboard", "three.js", "visualization"]
     }

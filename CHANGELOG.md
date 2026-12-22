@@ -7,6 +7,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/); ve
 ### Ditambahkan
 - `windows/Overthinking-HQ.bat`: menyalakan kantor di Windows dengan klik dua kali, tanpa WSL. Servernya berjalan di jendela
   sendiri yang dikecilkan.
+- Anggota tim kelima: **Bayu, Engineer MEP** (AC, lampu, kipas, listrik, plumbing). Perhitungan MEP kini dikerjakan Bayu,
+  bukan Agus; tugas yang tidak dikenali tetap ke Rina. Mejanya memakai satu meja cadangan, jadi tersisa 3.
 ### Diperbaiki
 - Server gagal (halaman "Terputus") bila transkrip subagent belum berisi pesan yang bisa dibaca.
 

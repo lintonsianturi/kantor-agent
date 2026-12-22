@@ -50,7 +50,7 @@ export function loadConfig(runtimeDir, projectDir) {
     running_window: num(d.running_window, 900),
     main_active: num(d.main_active, 90),
     cooldown: num(d.cooldown, 60),
-    spare_desks: num(d.spare_desks, 4),
+    spare_desks: num(d.spare_desks, 3),
     mains_max: num(d.mains_max, 40),
   };
 }
