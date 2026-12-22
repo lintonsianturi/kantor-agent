@@ -57,6 +57,7 @@ final class KConfig
             'title' => self::cleanName($c['title'] ?? null, 60) ?? (self::cleanName(basename($projectDir), 60) ?? 'Project'),
             'ketua' => self::cleanName($n['ketua'] ?? null) ?? $d['ketua'],
             'team' => array_map(fn($def, $i) => self::cleanName($team[$i] ?? null) ?? $def, $d['team'], array_keys($d['team'])),
+            'roles' => $d['roles'],
             'freelancers' => $fl ?: $d['freelancers'],
             'colors' => $d['colors'],
             'window_days' => $num($d['window_days'] ?? null, 7),

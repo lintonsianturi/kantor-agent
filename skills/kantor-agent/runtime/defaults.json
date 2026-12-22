@@ -2,6 +2,12 @@
   "_catatan": "Nilai bawaan Kantor Agent — dibaca sama persis oleh server Node (lib/node) dan PHP (lib/php). Penimpaan opsional per project: <project>/.claude/kantor-agent.json (lihat README).",
   "ketua": "Joko",
   "team": ["Budi", "Sari", "Agus", "Rina"],
+  "roles": [
+    { "name": "3D Designer", "keywords": ["3d", "sketchup", "skp", "ifc", "render", "rendering", "model", "modeling", "visualisasi"] },
+    { "name": "Drafter", "keywords": ["shop drawing", "shopdrawing", "gambar kerja", "drafting", "denah", "dxf", "dwg", "ded", "layout", "cutting list", "nesting"] },
+    { "name": "Estimator", "keywords": ["boq", "bom", "rab", "upa", "harga", "estimasi", "biaya", "hitung", "menghitung", "perhitungan", "kalkulasi", "volume"] },
+    { "name": "Project Support", "keywords": [] }
+  ],
   "freelancers": ["Yoga", "Dewi", "Rudi", "Maya", "Eko", "Nina", "Fajar", "Wulan", "Dimas", "Lestari", "Hendra", "Tika"],
   "colors": {
     "ketua": "#6a55c9",

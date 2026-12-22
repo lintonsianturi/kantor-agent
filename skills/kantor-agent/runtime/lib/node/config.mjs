@@ -43,6 +43,7 @@ export function loadConfig(runtimeDir, projectDir) {
     title: cleanName(c.title, 60) ?? (cleanName(path.basename(projectDir), 60) ?? 'Project'),
     ketua: cleanName(n.ketua) ?? d.ketua,
     team: d.team.map((def, i) => cleanName(team[i]) ?? def),
+    roles: d.roles,
     freelancers: fl.length ? fl : d.freelancers,
     colors: d.colors,
     window_days: num(d.window_days, 7),
