@@ -1,4 +1,4 @@
-# Kantor AMODA: rancangan singkat
+# Overthinking HQ (kantor AMODA): rancangan singkat
 
 ## Tujuan
 Kantor 3D ini terasa sebagai kantor AMODA, dan jenis pekerjaan yang sedang berjalan langsung terbaca dari siapa yang bekerja.
@@ -7,6 +7,7 @@ Asumsi (belum dikonfirmasi): dipakai sendiri, sesekali ditunjukkan ke tim atau t
 ## Diputuskan pemilik
 - Empat peran: 3D Designer, Drafter, Estimator, Project Support.
 - Peran tetap per orang.
+- Nama tampilan: "Overthinking HQ".
 
 ## Pendekatan
 1. **Peran tetap per orang (dipilih).** Mudah dibaca. Konsekuensi: aturan penugasan berubah dan freelancer lebih sering muncul.
@@ -32,10 +33,10 @@ Asumsi (belum dikonfirmasi): dipakai sendiri, sesekali ditunjukkan ke tim atau t
 
 ## Tampilan
 - Peran tampil di label karakter, papan nama meja, kartu bawah, dan riwayat. Freelancer: "Freelancer · Estimator" beserta namanya.
-- Judul "Kantor AMODA" diikuti nama project. Sesi utama tetap "Ketua" (Joko).
-- Ruangan: maket unit modular di meja rapat, gambar denah di dinding, rak sampel material, tulisan AMODA di dinding.
-- Obrolan santai bertema proyek, tanpa klien, harga, atau data nyata.
-- Logo dan warna resmi menyusul; sementara tulisan "AMODA" dan palet yang ada.
+- Judul "Overthinking HQ" diikuti nama project. Sesi utama tetap "Ketua" (Joko).
+- Ruangan: maket unit modular di meja rapat, gambar denah di dinding, rak sampel material, tulisan "Overthinking HQ" besar dan "AMODA" kecil di dinding.
+- Obrolan santai bertema proyek dan kebiasaan overthinking (revisi, "final_v7", mikir ulang), tanpa klien, harga, atau data nyata.
+- Logo dan warna resmi menyusul; sementara tulisan biasa dan palet yang ada.
 
 ## Batasan
 - Server Node dan PHP harus menghasilkan keluaran yang sama (`bin/parity.mjs`).
