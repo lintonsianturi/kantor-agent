@@ -72,7 +72,7 @@ if (str_starts_with($path, '/kerja/assets/')) {
         $send(404, []);
     }
     $etag = '"' . dechex((int) filemtime($f)) . '-' . dechex((int) filesize($f)) . '"';
-    $h = ['Content-Type' => 'text/javascript; charset=utf-8', 'Cache-Control' => 'public, max-age=3600', 'ETag' => $etag];
+    $h = ['Content-Type' => 'text/javascript; charset=utf-8', 'Cache-Control' => 'no-cache', 'ETag' => $etag];
     if (($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === $etag) {
         $send(304, $h);
     }
