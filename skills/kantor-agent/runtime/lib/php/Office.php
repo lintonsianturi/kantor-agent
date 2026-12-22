@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/Util.php';
 require_once __DIR__ . '/Transcripts.php';
+require_once __DIR__ . '/Roles.php';
 
 /**
  * Inti Kantor Agent: siapa mengerjakan subagent yang mana — deterministik dari data transkrip.
@@ -63,6 +64,7 @@ final class KOffice
             $r['effSegs'] = $segs;
             $r['status'] = $status;
             $r['reason'] = $reason;
+            $r['role'] = KRoles::of($cfg['roles'], $r['description'], $r['agentType']);
             $byId[$r['id']] = $ri;
         }
         unset($r);
@@ -92,11 +94,9 @@ final class KOffice
                 }
             }
             if ($pick === null) {
-                foreach ($pool as $i => $sj) {
-                    if ($free($sj, $job['start'])) {
-                        $pick = ['kind' => 'pool', 'idx' => $i, 'name' => $team[$i]];
-                        break;
-                    }
+                $i = $runs[$job['ri']]['role'];
+                if ($free($pool[$i], $job['start'])) {
+                    $pick = ['kind' => 'pool', 'idx' => $i, 'name' => $team[$i]];
                 }
             }
             if ($pick === null) {
@@ -145,11 +145,11 @@ final class KOffice
 
         $flPal = $cfg['colors']['freelancers'];
         $teamCol = $cfg['colors']['team'];
-        $charInfo = static function (array $who, ?array $run) use ($team, $flPal, $teamCol): array {
+        $charInfo = static function (array $who, ?array $run) use ($team, $flPal, $teamCol, $cfg): array {
             if ($who['kind'] === 'pool') {
-                return ['key' => 'tim-' . $who['idx'], 'name' => $team[$who['idx']], 'label' => $team[$who['idx']], 'color' => $teamCol[$who['idx'] % count($teamCol)]];
+                return ['key' => 'tim-' . $who['idx'], 'name' => $team[$who['idx']], 'label' => $team[$who['idx']], 'role' => $cfg['roles'][$who['idx']]['name'], 'color' => $teamCol[$who['idx'] % count($teamCol)]];
             }
-            return ['key' => 'fl-' . $run['id'], 'name' => $who['name'], 'label' => 'Freelancer · ' . $who['name'],
+            return ['key' => 'fl-' . $run['id'], 'name' => $who['name'], 'label' => 'Freelancer · ' . $who['name'], 'role' => $cfg['roles'][$run['role']]['name'],
                 'color' => $flPal[KUtil::hash($who['name']) % count($flPal)]];
         };
         $jobState = static fn(array $job): string => $job['end'] === null ? 'bekerja' : ($now - $job['end'] < $CD ? 'selesai' : 'santai');
@@ -320,7 +320,7 @@ final class KOffice
             $job = $jobs[$js[count($js) - 1]];
             $who = $charInfo($job['who'], $r);
             $histOut[] = [
-                'id' => $r['id'], 'who' => $who['key'], 'name' => $who['name'], 'label' => $who['label'], 'color' => $who['color'],
+                'id' => $r['id'], 'who' => $who['key'], 'name' => $who['name'], 'label' => $who['label'], 'role' => $who['role'], 'color' => $who['color'],
                 'kind' => $job['who']['kind'] === 'pool' ? 'tim' : 'freelancer', 'agent_type' => $r['agentType'], 'task' => $task($r),
                 'status' => $r['status'], 'started' => $r['started'], 'ended' => $job['end'] === null ? null : $job['endIso'], 'tools' => $r['tools'],
             ];

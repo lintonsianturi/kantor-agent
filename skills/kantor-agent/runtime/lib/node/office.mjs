@@ -3,15 +3,17 @@
 //
 // Aturan penugasan (simulasi urut waktu atas semua "job" = segmen kerja subagent 7 hari terakhir):
 //   1. Job diurutkan menurut waktu mulai (lalu id run, lalu nomor segmen).
-//   2. Anggota tim (Budi, Sari, Agus, Rina) "bebas" bila belum pernah bertugas atau job terakhirnya selesai
-//      ≥ cooldown (60 dtk) sebelum job ini mulai. Job diberikan ke anggota bebas PERTAMA menurut urutan tetap.
-//   3. Semua sibuk → freelancer: slot freelancer bebas terendah (meja cadangan 1–4; slot ≥ 4 = kartu "+N"),
+//   2. Setiap anggota tim memegang satu peran (roles[i] ↔ team[i]); peran subagent ditentukan roles.mjs. Anggota
+//      "bebas" bila belum pernah bertugas atau job terakhirnya selesai ≥ cooldown (60 dtk) sebelum job ini mulai.
+//      Job hanya diberikan ke pemegang perannya.
+//   3. Pemegang peran sibuk → freelancer dengan peran yang sama: slot freelancer bebas terendah (meja cadangan 1–4; slot ≥ 4 = kartu "+N"),
 //      nama dari hash id run (nama yang sedang dipakai freelancer aktif dilewati).
 //   4. Segmen lanjutan (subagent dibangunkan lagi, mis. SendMessage) memilih karakter yang sama bila masih bebas.
 //   Akhir job: jawaban akhir (end_turn) · TaskStop dari sesi mana pun · limit · tanpa aktivitas > running_window
 //   (akhirnya = aktivitas terakhir + running_window, supaya penugasan job lain tidak berubah surut).
 import path from 'node:path';
 import { Transcripts } from './transcripts.mjs';
+import { roleOf } from './roles.mjs';
 import { hash, isoMs, readText, phpTrim, strcmp, tsMs } from './util.mjs';
 
 const VERSION = '1.0.0';
@@ -62,6 +64,7 @@ export function buildState({ projectDir, storageDir, cfg, now }) {
     r.effSegs = segs;
     r.status = status;
     r.reason = reason;
+    r.role = roleOf(cfg.roles, r.description, r.agentType);
     byId.set(r.id, r);
   }
 
@@ -81,8 +84,8 @@ export function buildState({ projectDir, storageDir, cfg, now }) {
       if ((slot.job !== null && slot.job.run === job.run) || free(slot, job.start)) pick = prev;
     }
     if (pick === null) {
-      const i = pool.findIndex((s) => free(s, job.start));
-      if (i >= 0) pick = { kind: 'pool', idx: i, name: cfg.team[i] };
+      const i = job.run.role;
+      if (free(pool[i], job.start)) pick = { kind: 'pool', idx: i, name: cfg.team[i] };
     }
     if (pick === null) {
       let j = fl.findIndex((s) => free(s, job.start));
@@ -120,8 +123,8 @@ export function buildState({ projectDir, storageDir, cfg, now }) {
   const ketuaColor = cfg.colors.ketua;
   const flPal = cfg.colors.freelancers;
   const charInfo = (who, run) => (who.kind === 'pool'
-    ? { key: `tim-${who.idx}`, name: cfg.team[who.idx], label: cfg.team[who.idx], color: cfg.colors.team[who.idx % cfg.colors.team.length] }
-    : { key: `fl-${run.id}`, name: who.name, label: `Freelancer · ${who.name}`, color: flPal[hash(who.name) % flPal.length] });
+    ? { key: `tim-${who.idx}`, name: cfg.team[who.idx], label: cfg.team[who.idx], role: cfg.roles[who.idx].name, color: cfg.colors.team[who.idx % cfg.colors.team.length] }
+    : { key: `fl-${run.id}`, name: who.name, label: `Freelancer · ${who.name}`, role: cfg.roles[run.role].name, color: flPal[hash(who.name) % flPal.length] });
   const jobState = (job) => (job.end === null ? 'bekerja' : now - job.end < CD ? 'selesai' : 'santai');
   const task = (r) => (r.description !== '' ? r.description : r.agentType);
   const runOut = (job) => {
@@ -248,7 +251,7 @@ export function buildState({ projectDir, storageDir, cfg, now }) {
     const job = js[js.length - 1];
     const who = charInfo(job.who, r);
     return {
-      id: r.id, who: who.key, name: who.name, label: who.label, color: who.color, kind: job.who.kind === 'pool' ? 'tim' : 'freelancer',
+      id: r.id, who: who.key, name: who.name, label: who.label, role: who.role, color: who.color, kind: job.who.kind === 'pool' ? 'tim' : 'freelancer',
       agent_type: r.agentType, task: task(r), status: r.status, started: r.started, ended: job.end === null ? null : job.endIso, tools: r.tools,
     };
   });
