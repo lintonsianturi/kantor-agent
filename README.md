@@ -51,7 +51,7 @@ yang nyata — tanpa data karangan, tanpa login, tanpa konfigurasi.
 |---|---|
 | **Claude Code** | Versi dengan dukungan plugin (`/plugin`) dan subagent. Diuji di v2.1.283. Pasang manual: versi apa pun yang mendukung skills. |
 | **Node ≥ 18** *(disarankan)* **atau PHP ≥ 8.1** (+ `mbstring`) | Salah satu cukup. Node dipakai bila ada, selain itu PHP. |
-| bash, `curl` | Sudah ada di macOS & Linux. Windows: jalankan Claude Code di WSL. |
+| bash, `curl` | Sudah ada di macOS & Linux. Windows: pakai `windows/Overthinking-HQ.bat`, atau WSL. |
 | Browser dengan WebGL | Chrome, Edge, Firefox, Safari modern (desktop & ponsel). |
 | [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) | Opsional — hanya untuk URL publik sementara. |
 
@@ -251,7 +251,9 @@ Aktifkan "Kurangi gerakan" (prefers-reduced-motion) di sistem untuk berpindah ta
 browser sempat gagal lebih awal, ia bisa menyimpan kegagalan itu sebentar — tunggu lalu muat ulang (atau buka dari
 perangkat lain).
 
-**Windows.** Jalankan Claude Code dan Kantor Agent di WSL (butuh bash).
+**Windows.** Tanpa WSL: unduh [`windows/Overthinking-HQ.bat`](windows/Overthinking-HQ.bat) lalu klik dua kali (butuh Node ≥ 18).
+File itu mengunduh kantornya bila belum ada, menanyakan folder project sekali, lalu membuka browser. Plugin dan
+`kantor.sh` tetap butuh bash, jadi jalankan di WSL.
 
 ## Memperbarui
 - **Plugin:** `claude plugin marketplace update kantor-agent` lalu `claude plugin update kantor-agent@kantor-agent`

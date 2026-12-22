@@ -3,6 +3,10 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/); versi mengikuti
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis]
+### Ditambahkan
+- `windows/Overthinking-HQ.bat`: menyalakan kantor di Windows dengan klik dua kali, tanpa WSL.
+
 ## [1.1.0] — 2026-12-22
 ### Ditambahkan
 - Tampilan **Overthinking HQ** untuk AMODA: papan nama, denah berbingkai, rak sampel material, maket unit modular, dan
