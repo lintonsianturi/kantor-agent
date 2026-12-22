@@ -5,7 +5,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/); ve
 
 ## [Belum dirilis]
 ### Ditambahkan
-- `windows/Overthinking-HQ.bat`: menyalakan kantor di Windows dengan klik dua kali, tanpa WSL.
+- `windows/Overthinking-HQ.bat`: menyalakan kantor di Windows dengan klik dua kali, tanpa WSL. Servernya berjalan di jendela
+  sendiri yang dikecilkan.
 ### Diperbaiki
 - Server gagal (halaman "Terputus") bila transkrip subagent belum berisi pesan yang bisa dibaca.
 

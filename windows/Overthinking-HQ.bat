@@ -7,6 +7,9 @@ title Overthinking HQ
 set "OHQ_URL=http://127.0.0.1:8788/kerja"
 set "OHQ_ROOT=%USERPROFILE%\kantor-agent"
 set "OHQ_SERVER=%OHQ_ROOT%\kantor-agent-main\skills\kantor-agent\runtime\bin\serve-node.mjs"
+rem salinan di samping file ini didahulukan
+set "OHQ_LOCAL=%~dp0kantor-agent-main\skills\kantor-agent\runtime\bin\serve-node.mjs"
+if exist "%OHQ_LOCAL%" set "OHQ_SERVER=%OHQ_LOCAL%"
 set "OHQ_DATA=%LOCALAPPDATA%\OverthinkingHQ"
 set "OHQ_FILE=%OHQ_DATA%\folder.txt"
 set "OHQ_PROJECT="
@@ -45,21 +48,27 @@ if not defined OHQ_PROJECT goto cancelled
 :run
 cd /d "%OHQ_PROJECT%"
 if errorlevel 1 goto nofolder
+echo Menyalakan kantor...
+rem server hidup di jendela sendiri yang dikecilkan; /k menjaga pesan error tetap terlihat
+start "Overthinking HQ (server) - jangan ditutup" /min "%ComSpec%" /k node "%OHQ_SERVER%"
+powershell -NoProfile -Command "foreach ($i in 1..40) { try { $r = Invoke-RestMethod -TimeoutSec 2 ($env:OHQ_URL + '/api/ping'); if ($r.app -eq 'kantor-agent') { Start-Process $env:OHQ_URL; exit 0 } } catch { }; Start-Sleep -Milliseconds 500 }; exit 1"
+if errorlevel 1 goto noserver
 echo.
-echo Kantor dibuka di browser: %OHQ_URL%
-echo Biarkan jendela ini terbuka. Tutup jendela ini untuk mematikan kantor.
-echo.
-rem buka browser begitu server siap (maksimal sekitar 20 detik)
-start "" /b powershell -NoProfile -Command "foreach ($i in 1..40) { try { $r = Invoke-RestMethod -TimeoutSec 2 ($env:OHQ_URL + '/api/ping'); if ($r.app -eq 'kantor-agent') { Start-Process $env:OHQ_URL; exit } } catch { }; Start-Sleep -Milliseconds 500 }"
-node "%OHQ_SERVER%"
-echo.
-echo Kantor berhenti. Kalau ada pesan error di atas, salin dan kirimkan ke Claude.
-pause
+echo Kantor sudah menyala dan dibuka di browser: %OHQ_URL%
+echo Servernya ada di jendela kecil di taskbar. Tutup jendela itu untuk mematikan kantor.
+timeout /t 8 >nul
 exit /b
+
+:noserver
+echo.
+echo Server tidak menyala. Buka jendela "Overthinking HQ (server)" di taskbar,
+echo salin tulisannya, lalu kirimkan ke Claude.
+pause
+exit /b 1
 
 :running
 echo Kantor sudah berjalan, membuka browser...
-echo Untuk ganti folder, tutup dulu jendela Overthinking HQ yang lama.
+echo Untuk ganti folder, tutup dulu jendela "Overthinking HQ (server)" di taskbar.
 start "" "%OHQ_URL%"
 timeout /t 4 >nul
 exit /b
