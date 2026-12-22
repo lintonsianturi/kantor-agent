@@ -87,7 +87,7 @@ final class KTranscripts
             $type = is_string($meta['agentType'] ?? null) && trim($meta['agentType']) !== '' ? KUtil::clip(trim($meta['agentType']), 40) : 'general-purpose';
             $desc = is_string($meta['description'] ?? null) ? KUtil::safeLine($meta['description'], 140) : '';
             $sum = $this->summarize($jsonl);
-            if ($sum['started'] === null) {
+            if ($sum['started'] === null || !$sum['segs']) {
                 continue;
             }
             $runs[] = $sum + [

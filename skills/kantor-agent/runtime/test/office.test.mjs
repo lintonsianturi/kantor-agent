@@ -48,3 +48,13 @@ for (const [gap, freelancers] of [[30, 1], [61, 0]]) {
     assert.equal(s.team[2].run.id, freelancers ? 'a' : 'b');
   });
 }
+test('subagent tanpa pesan yang bisa dibaca tidak menjatuhkan server', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kantor-test-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const { project, claude } = writeFixture(root, NOW, [{ id: 'a', desc: 'Hitung BOQ', segs: [[-100, null]] }, { id: 'b', desc: 'Render', segs: [[-90, null]] }]);
+  process.env.CLAUDE_CONFIG_DIR = claude;
+  const sub = path.join(claude, 'projects', project.replace(/[^a-zA-Z0-9]/g, '-'), 'sesi-demo', 'subagents');
+  fs.writeFileSync(path.join(sub, 'agent-b.jsonl'), `${JSON.stringify({ type: 'user', timestamp: new Date(NOW).toISOString() })}\n`);
+  const s = buildState({ projectDir: project, storageDir: null, cfg: loadConfig(RUNTIME, project), now: NOW });
+  assert.deepEqual(states(s), ['santai', 'santai', 'bekerja', 'santai']);
+});

@@ -78,7 +78,7 @@ export class Transcripts {
       const type = typeof meta.agentType === 'string' && phpTrim(meta.agentType) !== '' ? clip(phpTrim(meta.agentType), 40) : 'general-purpose';
       const desc = typeof meta.description === 'string' ? safeLine(meta.description, 140) : '';
       const sum = this.summarize(jsonl);
-      if (sum.started === null) continue; // belum ada baris bertanggal
+      if (sum.started === null || !sum.segs.length) continue; // belum ada pesan bertanggal
       runs.push({
         ...sum,
         id: name.slice(6),
