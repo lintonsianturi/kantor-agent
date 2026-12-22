@@ -3,6 +3,17 @@
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/); versi mengikuti
 [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.1.0] — 2026-12-22
+### Ditambahkan
+- Tampilan **Overthinking HQ** untuk AMODA: papan nama, denah berbingkai, rak sampel material, maket unit modular, dan
+  obrolan bertema overthinking.
+- Empat peran tetap (3D Designer, Drafter, Estimator, Project Support) yang tampil di label, papan meja, kartu, dan
+  riwayat; `role` di `/kerja/api/state`; uji otomatis di `runtime/test/`.
+### Diubah
+- Subagent dikerjakan pemegang perannya, bukan lagi anggota bebas pertama. Bila orangnya sibuk, datang freelancer
+  dengan peran yang sama.
+- Jenis subagent di panel Riwayat pindah ke tooltip; di ponsel, label 3D hanya menampilkan nama.
+
 ## [1.0.0] — 2026-09-29
 ### Ditambahkan
 - Rilis pertama sebagai plugin Claude Code (`kantor-agent@kantor-agent`) dengan marketplace sendiri, sekaligus bisa

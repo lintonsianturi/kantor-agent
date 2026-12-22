@@ -1,6 +1,6 @@
 ---
 name: kantor-agent
-description: Jalankan "Kantor Agent" — kantor 3D (three.js) tanpa konfigurasi di http://127.0.0.1:8788/kerja yang menampilkan apa yang sedang dikerjakan Claude di project ini. Ketua (sesi utama) bekerja di mejanya; 4 anggota tim (Budi, Sari, Agus, Rina) santai di lounge lalu duduk bekerja setiap kali Claude memanggil subagent (jenis apa pun); bila tim penuh, freelancer datang lewat pintu. Semua dari transkrip nyata ~/.claude/projects, read-only, tanpa menulis file ke project. Node ≥ 18 (atau PHP ≥ 8.1). Pakai saat user ingin melihat/menyalakan/mematikan kantor agent, dashboard subagent, atau URL publiknya.
+description: Jalankan "Kantor Agent" (Overthinking HQ) — kantor 3D (three.js) tanpa konfigurasi di http://127.0.0.1:8788/kerja yang menampilkan apa yang sedang dikerjakan Claude di project ini. Ketua (sesi utama) bekerja di mejanya; 4 anggota tim berperan tetap (Budi 3D Designer, Sari Drafter, Agus Estimator, Rina Project Support) santai di lounge lalu duduk bekerja saat Claude memanggil subagent sesuai perannya; bila orangnya sibuk, freelancer berperan sama datang lewat pintu. Semua dari transkrip nyata ~/.claude/projects, read-only, tanpa menulis file ke project. Node ≥ 18 (atau PHP ≥ 8.1). Pakai saat user ingin melihat/menyalakan/mematikan kantor agent atau Overthinking HQ, dashboard subagent, atau URL publiknya.
 argument-hint: "[start|stop|status|publik|tutup-publik] [--node|--php] [--port N]"
 ---
 
@@ -29,9 +29,10 @@ Argumen user: $ARGUMENTS
 
 ## Cara membaca kantornya (untuk menjawab pertanyaan user)
 - **Ketua** (default "Joko") = sesi utama Claude Code terbaru yang aktif; lebih dari satu sesi aktif → catatan "+N sesi lain".
-- **Tim** (Budi, Sari, Agus, Rina) = subagent. Subagent baru → anggota bebas pertama (urutan tetap) berjalan ke mejanya;
+- **Tim** = subagent, dibagi menurut peran: Budi 3D Designer, Sari Drafter, Agus Estimator, Rina Project Support (juga
+  menerima tugas yang tidak dikenali). Peran dibaca dari kata kunci di deskripsi tugas (`runtime/defaults.json` → `roles`);
   selesai/dihentikan/limit → "Beres!" lalu kembali santai. Penugasan dihitung ulang dari data yang sama sehingga stabil.
-- **Freelancer** = subagent saat keempat anggota tim sibuk: masuk lewat pintu, duduk di meja cadangan (maks 4 meja,
+- **Freelancer** = subagent saat pemegang perannya sibuk (perannya sama): masuk lewat pintu, duduk di meja cadangan (maks 4 meja,
   sisanya kartu "+N"), pulang lewat pintu setelah selesai.
 - Nama/judul/port bisa ditimpa lewat `<project>/.claude/kantor-agent.json` (opsional, lihat README):
   `{"title": "…", "port": 8788, "names": {"ketua": "…", "team": ["…","…","…","…"], "freelancers": ["…"]}, "autostart": false}`.

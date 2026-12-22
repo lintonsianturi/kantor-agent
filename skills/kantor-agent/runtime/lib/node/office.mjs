@@ -16,7 +16,7 @@ import { Transcripts } from './transcripts.mjs';
 import { roleOf } from './roles.mjs';
 import { hash, isoMs, readText, phpTrim, strcmp, tsMs } from './util.mjs';
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 
 export function buildState({ projectDir, storageDir, cfg, now }) {
   const nowSec = Math.floor(now / 1000);

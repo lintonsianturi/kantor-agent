@@ -11,7 +11,7 @@ require_once __DIR__ . '/Roles.php';
  */
 final class KOffice
 {
-    public const VERSION = '1.0.0';
+    public const VERSION = '1.1.0';
 
     /** @param array<string,mixed> $cfg @return array<string,mixed> */
     public static function build(string $projectDir, ?string $storageDir, array $cfg, int $now): array

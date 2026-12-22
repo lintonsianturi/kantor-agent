@@ -3,18 +3,22 @@
 > **English summary.** Kantor Agent is a zero-config [Claude Code](https://code.claude.com) plugin (one skill) that
 > shows what Claude is doing in your project as a small 3D office (three.js). The main session is the team lead
 > **Joko**, who works at his own desk. Four teammates — **Budi, Sari, Agus, Rina** — lounge in the break area (TV,
-> coffee, games, guitar, small talk) and walk to a desk whenever Claude spawns a subagent of **any** type; when all
-> four are busy, **freelancers** enter through the office door, work at spare desks, and leave when done. Everything
+> coffee, games, guitar, small talk). Each holds one fixed role (3D Designer, Drafter, Estimator, Project Support) and
+> walks to a desk when Claude spawns a subagent matching that role; when that person is busy, **freelancers** enter through the office door, work at spare desks, and leave when done. Everything
 > is driven by the real, local Claude Code transcripts (`~/.claude/projects`), read-only and redacted — no fake
 > activity. One command (`/kantor-agent:kantor-agent`) starts a local server (Node ≥ 18, or PHP ≥ 8.1) at
 > `http://127.0.0.1:8788/kerja` without writing any file into your project; an optional cloudflared tunnel gives a
 > temporary public URL. UI and docs are in Bahasa Indonesia. MIT licensed.
 
-![Kantor Agent — tim sedang bekerja](docs/kantor-bekerja.webp)
+> **Overthinking HQ — versi AMODA.** Repo ini adalah penyesuaian dari
+> [humaedihume/kantor-agent](https://github.com/humaedihume/kantor-agent): setiap anggota tim memegang satu peran tetap
+> (3D Designer, Drafter, Estimator, Project Support), dan ruangannya bernuansa studio desain-bangun.
+
+![Overthinking HQ — tim sedang bekerja](docs/kantor-bekerja.webp)
 
 **Kantor Agent** memperlihatkan apa yang sedang dikerjakan Claude Code di project-mu sebagai kantor kecil 3D.
-Tidak ada peran atau tim yang perlu diatur: sesi utama menjadi **Ketua**, setiap subagent dikerjakan oleh anggota
-tim yang sedang santai, dan bila tim penuh datanglah **freelancer**. Semua gerakan berasal dari transkrip Claude Code
+Sesi utama menjadi **Ketua**, setiap subagent dikerjakan oleh anggota tim yang memegang perannya, dan bila orang itu
+sibuk datanglah **freelancer** dengan peran yang sama. Semua gerakan berasal dari transkrip Claude Code
 yang nyata — tanpa data karangan, tanpa login, tanpa konfigurasi.
 
 ## Daftar isi
@@ -29,18 +33,16 @@ yang nyata — tanpa data karangan, tanpa login, tanpa konfigurasi.
 - **Ketua "Joko"** = sesi utama Claude. Bekerja di mejanya dengan pose sesuai aksi terakhir (mengetik, membaca,
   terminal, berpikir), santai saat sesi diam. Beberapa sesi aktif → yang terbaru ditampilkan + catatan "+N sesi lain".
 - **Tim 4 orang** (Budi, Sari, Agus, Rina) nonton TV, main PS, ngopi, minum, main gitar, peregangan di jendela,
-  duduk di meja rapat, baca di rak buku — sambil ngobrol receh. Saat Claude memanggil subagent, satu anggota berjalan
-  ke mejanya ("Siap, saya kerjakan!"), bekerja sesuai aksi subagent itu, lalu kembali santai ("Beres!").
-- **Freelancer** masuk lewat pintu bila keempat anggota sibuk, duduk di meja cadangan, lalu pulang lewat pintu.
+  duduk di meja rapat, baca di rak buku — sambil ngobrol receh. Saat Claude memanggil subagent, pemegang perannya
+  berjalan ke mejanya ("Siap, saya kerjakan!"), bekerja sesuai aksi subagent itu, lalu kembali santai ("Beres!").
+- **Freelancer** dengan peran yang sama masuk lewat pintu bila pemegang peran sibuk, duduk di meja cadangan, lalu pulang lewat pintu.
   Tidak ada batas jumlah: 4 meja cadangan, sisanya kartu "+N" — tidak ada yang disembunyikan diam-diam.
 - **Panel sederhana:** aktivitas langsung ("Joko meminta Budi: …"), riwayat subagent, daftar tugas `TodoWrite` sesi
   utama (juga di papan tulis), kartu Santai / Bekerja / Selesai, statistik *subagent hari ini* & *aktif sekarang*.
 - **Node ≥ 18 atau PHP ≥ 8.1**, tanpa dependensi npm/composer; keluaran JSON identik (dijaga `bin/parity.mjs`).
 - Ramah ponsel (tanpa scroll horizontal di 390 px), panel bisa diperkecil, menghormati `prefers-reduced-motion`.
 
-| Semua santai | Tim penuh + freelancer | Ponsel |
-|---|---|---|
-| ![Mode santai](docs/kantor-santai.webp) | ![Freelancer](docs/freelancer-penuh.webp) | ![Ponsel](docs/ponsel.webp) |
+![Tampilan ponsel](docs/ponsel.webp)
 
 > Semua tangkapan layar berasal dari project demo dengan transkrip **sintetis**.
 
@@ -56,11 +58,11 @@ yang nyata — tanpa data karangan, tanpa login, tanpa konfigurasi.
 ## Mulai cepat (plugin)
 Di Claude Code (sesi mana pun):
 ```text
-/plugin marketplace add humaedihume/kantor-agent
+/plugin marketplace add lintonsianturi/kantor-agent
 /plugin install kantor-agent@kantor-agent
 /reload-plugins
 ```
-Atau dari terminal: `claude plugin marketplace add humaedihume/kantor-agent && claude plugin install kantor-agent@kantor-agent`.
+Atau dari terminal: `claude plugin marketplace add lintonsianturi/kantor-agent && claude plugin install kantor-agent@kantor-agent`.
 
 Lalu, **di folder project yang ingin dipantau**:
 ```text
@@ -78,7 +80,7 @@ Buka URL itu di browser. Perintah lain: `/kantor-agent:kantor-agent status`, `�
 ## Pasang manual
 Tanpa sistem plugin — skill biasa bernama `/kantor-agent`:
 ```bash
-git clone https://github.com/humaedihume/kantor-agent.git
+git clone https://github.com/lintonsianturi/kantor-agent.git
 mkdir -p ~/.claude/skills
 ln -s "$PWD/kantor-agent/skills/kantor-agent" ~/.claude/skills/kantor-agent   # atau: cp -R … ~/.claude/skills/
 ```
@@ -120,18 +122,28 @@ Browser: kantor 3D — meja Ketua, 4 meja tim, 4 meja cadangan, lounge, pintu, p
 Penugasan dihitung ulang dari data setiap 3 detik dengan simulasi urut waktu, sehingga **selalu sama** untuk data
 yang sama (aman dimuat ulang, identik di Node dan PHP):
 1. Semua "job" subagent 7 hari terakhir diurutkan menurut waktu mulai.
-2. Anggota tim **bebas** bila belum bertugas atau job terakhirnya selesai ≥ 60 detik sebelumnya. Job baru diberikan
-   ke anggota bebas **pertama** menurut urutan tetap: Budi → Sari → Agus → Rina (masing-masing punya meja sendiri).
-3. Keempatnya sibuk → **freelancer**: slot bebas terendah (meja cadangan 1–4; slot ke-5 dst. tampil di kartu "+N"),
+2. Peran tiap subagent dikenali dari kata kunci (tabel di bawah). Job hanya diberikan ke pemegang perannya, bila ia
+   **bebas**: belum bertugas, atau job terakhirnya selesai ≥ 60 detik sebelumnya.
+3. Pemegang peran sibuk → **freelancer** dengan peran yang sama, walaupun anggota lain santai: slot bebas terendah (meja cadangan 1–4; slot ke-5 dst. tampil di kartu "+N"),
    nama dari daftar (Yoga, Dewi, Rudi, Maya, Eko, Nina, Fajar, …) dipilih dari hash id subagent — nama yang sedang
    dipakai freelancer lain dilewati.
 4. Subagent yang dibangunkan lagi (mis. `SendMessage`) tetap dikerjakan karakter yang sama bila ia masih bebas.
 5. Akhir job: jawaban akhir, `TaskStop`, limit, atau 15 menit tanpa aktivitas (dihitung dari aktivitas terakhir,
    supaya penugasan job lain tidak berubah surut).
 
-Contoh: 6 subagent berjalan bersamaan → Budi, Sari, Agus, Rina di meja masing-masing + 2 freelancer (mis.
-"Freelancer · Nina", "Freelancer · Fajar") masuk lewat pintu. Budi selesai → "Beres!", kembali ke lounge; subagent
-berikutnya yang mulai ≥ 60 detik kemudian akan dikerjakan Budi lagi.
+| Peran | Orang | Contoh kata kunci |
+|---|---|---|
+| 3D Designer | Budi | 3d, sketchup, ifc, render, model |
+| Drafter | Sari | shop drawing, denah, dxf, dwg, layout, cutting list |
+| Estimator | Agus | boq, rab, upa, harga, hitung, kalkulasi, volume |
+| Project Support | Rina | semua yang tidak cocok dengan peran lain |
+
+Deskripsi tugas dicek lebih dulu, lalu jenis subagent. Yang dicocokkan adalah kata utuh, dan kata yang muncul **paling
+awal** menang: "Hitung BOQ dari shop drawing" → Estimator, "Cutting list dari IFC" → Drafter. Daftar lengkapnya ada di
+`roles` dalam `skills/kantor-agent/runtime/defaults.json`; jumlah peran harus sama dengan jumlah anggota tim.
+
+Contoh: tiga tugas BOQ berjalan bersamaan → Agus di mejanya + 2 "Freelancer · Estimator" masuk lewat pintu, sementara
+Budi, Sari, dan Rina tetap santai.
 
 ## Pengaturan opsional
 Tidak ada file konfigurasi yang wajib. Untuk mengganti nama, judul, atau port, buat
@@ -257,6 +269,7 @@ perangkat lain).
 Issue dan pull request dipersilakan di [github.com/humaedihume/kantor-agent](https://github.com/humaedihume/kantor-agent).
 - Logika server ada di **dua** runtime: ubah `lib/node/*.mjs` **dan** `lib/php/*.php`, lalu jalankan
   `node skills/kantor-agent/runtime/bin/parity.mjs --project=<project-uji>` (harus `PARITY OK`).
+- Uji otomatis: `node --test 'skills/kantor-agent/runtime/test/*.test.mjs'`.
 - Validasi plugin: `claude plugin validate --strict .`.
 - Jangan pernah menyertakan transkrip, path, atau data project nyata di contoh/tangkapan layar.
 
